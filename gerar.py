@@ -38,29 +38,54 @@ def clock(seconds):
     return f'{seconds//60:02}:{seconds%60:02}'
 
 
+def read_narratives():
+    source = (ROOT / 'Historias-do-Niltao.md').read_text('utf-8-sig')
+    parts = re.split(r'(?m)^## (\d{2})\. (.+)$', source)[1:]
+    chapters = {}
+    for sid, title, body in zip(*[iter(parts)]*3):
+        assert sid == f'{len(chapters)+1:02}', f'Número fora de sequência: {sid}'
+        pieces = re.split(r'(?m)^\[(\d{2}):([0-5]\d)\] ', body.strip())
+        assert not pieces[0], f'Marca inicial ausente no capítulo {sid}'
+        passages = [(int(m)*60 + int(s), text.strip())
+                    for m, s, text in zip(*[iter(pieces[1:])]*3)]
+        assert all(p and not re.search(r'(?m)^(?:—|\[)', p) for _, p in passages)
+        chapters[sid] = (title, passages)
+    return chapters
+
+
 def read_book():
+    narratives = read_narratives()
     records = json.loads((ROOT / 'capitulos.json').read_text('utf-8-sig'))
     stories = []
     for record in records:
         filename = record['name']
         source = (OUT / 'textos' / filename).read_text('utf-8-sig')
         date = source.splitlines()[2].split()[0]
-        blocks = re.findall(r'(?ms)^\[(\d+):(\d+)\]\n(.*?)(?=^\[\d+:\d+\]|\Z)', source)
-        cues = [(int(m)*60 + int(s), text.strip()) for m,s,text in blocks]
-        end = cues[-1][0]
+        marks = re.findall(r'(?m)^\[(\d+):(\d+)\]$', source)
+        cues = [int(m)*60 + int(s) for m,s in marks]
+        end = cues[-1]
         starts = [t for t,_ in record['stories']]
         assert starts[0] == 0 and starts == sorted(set(starts)) and starts[-1] < end
-        assert all(x in dict(cues) for x in starts[1:])
+        assert all(x in cues for x in starts[1:])
         record.update(date=date, duration=clock(end), first=len(stories))
         for (t,title), stop in zip(record['stories'], starts[1:]+[end]):
             sid = f'{len(stories)+1:02}'
-            passages = [(time,block) for time,block in cues if t <= time < stop or time == stop == end]
+            heading, passages = narratives[sid]
+            assert heading == title, f'Título divergente no capítulo {sid}'
+            times = [pos for pos,_ in passages]
+            assert times == sorted(set(times)) and t <= times[0] <= t+2 and times[-1] < stop, title
+            # Links para os horários da edição anterior continuam válidos.
+            aliases = {pos: [] for pos in times}
+            for cue in cues:
+                if (t <= cue < stop or cue == stop == end) and cue not in aliases:
+                    prev = max((pos for pos in times if pos <= cue), default=times[0])
+                    aliases[prev].append(cue)
             text = '\n'.join(p for _,p in passages)
-            stories.append(dict(id=sid, title=title, text=text, passages=passages, start=t,
+            stories.append(dict(id=sid, title=title, text=text, passages=passages, start=t, aliases=aliases,
                                 date=date, duration=clock(stop-t), image=f'assets/{sid}.webp',
                                 thumb=f'assets/{sid}.webp', url=f'{sid}-{slug(title)}.html',
                                 minutes=math.ceil(len(text.split())/200)))
-        assert sum(len(s['passages']) for s in stories[record['first']:]) == len(cues)
+    assert len(stories) == len(narratives)
     return stories, records
 
 
@@ -87,8 +112,8 @@ def frame(page, title, description, body, image='assets/capa.webp'):
 <meta name="theme-color" content="#faf2dc">
 <link rel="icon" href="assets/simbolo.svg">
 <link rel="preload" href="fontes/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css">
-<script defer src="leitura.js"></script>
+<link rel="stylesheet" href="estilo.css?v=2">
+<script defer src="leitura.js?v=2"></script>
 </head>
 <body class="{page}" id="topo">
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -112,7 +137,7 @@ def frame(page, title, description, body, image='assets/capa.webp'):
 <p class="status" role="status"></p>
 <div class="results"></div>
 </dialog>
-<noscript><style>.tools,.views,.save,.size,.cue,.guide{{display:none}}</style></noscript>
+<noscript><style>.tools,.views,.save,.size,.cue{{display:none}}</style></noscript>
 </body></html>'''
 
 def cover():
@@ -159,17 +184,18 @@ def recording(s):
 </figure>'''
 
 
-def passage(time, block, start):
-    lines = ''.join(f'<p>{escape(line)}</p>' for line in block.splitlines())
+def passage(time, block, start, aliases):
+    anchors = ''.join(f'<span class="alias" id="t{pos}"></span>' for pos in aliases)
+    lines = ''.join(f'<p>{escape(line)}</p>' for line in block.splitlines() if line.strip())
     label = clock(time)
-    return f'''<section class="passage" id="t{time}">
-<button class="cue" data-pos="{time-start}" aria-label="Ouvir este trecho, {label} na gravação original">{icon("play")}{label}</button>
+    return f'''<section class="passage" id="t{time}">{anchors}
+<button class="cue" data-pos="{time-start}" title="Assistir a este trecho" aria-label="Ouvir este trecho, {label} na gravação original">{icon("play")}{label}</button>
 <div>{lines}</div></section>'''
 
 
 def chapter(stories, idx):
     s = stories[idx]
-    paragraphs = '\n'.join(passage(t, b, s['start']) for t,b in s['passages'])
+    paragraphs = '\n'.join(passage(t, b, s['start'], s['aliases'][t]) for t,b in s['passages'])
     def link(step, label, arrow):
         if 0 <= idx + step < len(stories):
             other = stories[idx+step]
@@ -184,22 +210,26 @@ def chapter(stories, idx):
 <h1>{escape(s['title'])}</h1>
 <div class="time">{icon('clock')} {s['minutes']} min de leitura</div>
 {recording(s)}
-<p class="guide">Os horários indicam a posição na gravação original. Clique em um horário para assistir ao trecho.</p>\n<div class="prose">{paragraphs}</div>
+<div class="guide"><span>Relato adaptado em primeira pessoa</span>
+<button hidden class="timestamps" aria-pressed="false">{icon("clock")}<span>Mostrar horários</span></button></div>\n<div class="prose narrative">{paragraphs}</div>
 <nav class="more" aria-label="Outras histórias">{link(-1,'Anterior','left')}{link(1,'Próxima','right')}</nav>
 </article>'''
     return frame('story', s['title']+' · '+BOOK, s['text'][:155].rsplit(' ',1)[0]+'…', body, s['image'])
 
 def about(stories, records):
     entries = ''.join(f"""<li><a href="{stories[r['first']]['url']}">{r['date']} · {r['duration']}</a>
-    <a download href="textos/{r['name']}">Baixar texto {icon('external')}</a></li>""" for r in records)
+    <a download href="textos/{r['name']}">Baixar transcrição {icon('external')}</a></li>""" for r in records)
     body = f'''<article class="reader about-text">
 <p class="eyebrow">Sobre a coleção</p><h1>{BOOK}</h1>{cover()}
 <div class="prose">
 <p>Na Fortaleza que Niltão conheceu, um bonde passava em frente à casa da família no Benfica. Foi de bonde que ele voltou para casa de madrugada, ainda menino, depois de seguir um bloco de carnaval até a Praça José de Alencar.</p>
 <p>Em três conversas gravadas em família, Nilton lembra a cachorra Baleia, as costuras de dona Sinhá, o primeiro emprego nos Correios e o dia em que Olímpia reparou na aliança dele.</p>
-<h2>As gravações</h2>
+<h2>As histórias em primeira pessoa</h2>
+<p>Os {len(stories)} capítulos são adaptações das conversas. As perguntas e respostas foram reunidas em narrativas na voz de Niltão. A edição preserva expressões dele e acompanha a ordem das gravações. Quando uma lembrança volta com detalhes diferentes, cada versão permanece no dia em que foi contada.</p>
+<a class="cta" download href="textos/Historias-do-Niltao.txt">Baixar as 19 histórias {icon('book')}</a>
+<h2>As gravações e transcrições</h2>
 <ul class="sources">{entries}</ul>
-<p>Os {len(stories)} capítulos seguem a ordem das conversas. Algumas histórias voltam em outros dias, com detalhes diferentes. Cada capítulo traz o trecho em vídeo e sua transcrição.</p>
+<p>Cada história inclui o vídeo correspondente. Para consultar as palavras da conversa, escolha a transcrição da data desejada.</p>
 <p>Os títulos e as ilustrações são desta edição. O retrato foi inspirado nas imagens de Niltão em 2015. A arte criada com inteligência artificial evoca os cartazes urbanos brasileiros dos anos 1950 e 1960.</p>
 <p>A transcrição foi feita com reconhecimento de voz e revisão do áudio. Os horários são aproximados. Os colchetes indicam sons, falas pouco audíveis e leituras incertas. A grafia dos nomes pode variar.</p>
 <a class="cta" href="index.html#historias">Ver as histórias {icon("right")}</a></div></article>'''
@@ -210,6 +240,11 @@ if __name__ == '__main__':
     stories, records = read_book()
     def write(file, html):
         (OUT / file).write_text(html+'\n', encoding='utf-8')
+    edition = [BOOK, 'Narrativas em primeira pessoa adaptadas das gravações de 2013 e 2015.']
+    for s in stories:
+        edition.append(f"{s['id']}. {s['title']}")
+        edition.extend(block for _, block in s['passages'])
+    write('textos/Historias-do-Niltao.txt', '\n\n'.join(edition))
     write('index.html', homepage(stories))
     write('sobre.html', about(stories, records))
     for i, story in enumerate(stories):

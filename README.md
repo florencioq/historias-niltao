@@ -2,17 +2,18 @@
 
 [Visite a coleção no GitHub Pages](https://florencioq.github.io/historias-niltao/)
 
-Uma edição ilustrada de três conversas de família, gravadas em 20 e 21 de julho de 2013 e 31 de outubro de 2015. O site reúne 19 histórias com vídeo e transcrição. As ilustrações originais foram geradas com IA a partir das cenas narradas, com inspiração nos cartazes urbanos dos anos 1950 e 1960.
+Uma edição ilustrada de três conversas de família, gravadas em 20 e 21 de julho de 2013 e 31 de outubro de 2015. O site reúne 19 narrativas em primeira pessoa com vídeos e acesso às transcrições. As ilustrações originais foram geradas com IA a partir das cenas narradas, com inspiração nos cartazes urbanos dos anos 1950 e 1960.
 
 ## Ler e assistir
 
 Abra `docs/index.html` ou execute `python -m http.server 8000 --bind 127.0.0.1 --directory docs` na raiz e acesse [o site local](http://127.0.0.1:8000/). Use o servidor para compartilhar favoritos e preferências entre páginas no mesmo navegador.
 
-Os horários no texto se referem às gravações completas. Ao clicar neles, o reprodutor abre a posição correspondente no vídeo do capítulo. A página Sobre oferece os três textos para download.
+Use **Mostrar horários** para ver os tempos das gravações completas. Ao clicar neles, o reprodutor abre a posição correspondente no vídeo do capítulo. A página Sobre oferece as 19 narrativas em um único arquivo e as três transcrições originais para download.
 
 ## Manter a edição
 
-- Os textos em `docs/textos` usam a marcação `[MM:SS]`. Em cada arquivo, a última marca indica o fim da gravação.
+- Edite a prosa em `Historias-do-Niltao.md`. Os títulos correspondem a `capitulos.json` e cada marca indica o início aproximado de uma passagem na gravação inteira. O gerador exporta a edição para `docs/textos/Historias-do-Niltao.txt`.
+- As três transcrições em `docs/textos/Niltao_*.txt` usam a marcação `[MM:SS]`. Em cada arquivo, a última marca indica o fim da gravação.
 - `capitulos.json` define os títulos e os inícios em segundos na ordem das conversas. Cada início deve corresponder a uma marca, exceto o zero inicial.
 - Execute `python gerar.py` com Python 3.9 ou posterior após alterar os textos. O gerador atualiza o índice, as páginas e a busca. Confira os endereços antigos ao renomear histórias.
 - Para refazer os vídeos após alterar os cortes, instale o FFmpeg e execute `python videos.py "parte1.mp4" "parte2.mp4" "2015.mp4"` com os caminhos dos três originais. O script substitui os clipes numerados em `docs/videos`. Mantenha a numeração das imagens WebP em `docs/assets` de acordo com a ordem do índice.

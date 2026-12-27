@@ -283,3 +283,12 @@ header{border-bottom:2px solid var(--ink)}
  .sources{font-size:.9rem}
 }
 @media(max-width:680px){.recording figcaption:has(.restore:not([hidden])) span{width:100%;text-align:left}.recording figcaption{row-gap:0}}
+/* Edição em prosa */
+.guide{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.timestamps{display:flex;align-items:center;gap:7px;min-height:36px;color:var(--teal);font-weight:700}
+.timestamps[aria-pressed=true]{color:var(--red)}
+.narrative:not(.timed) .cue{display:none}
+.narrative .passage p+p{margin-top:1.1em}
+.alias{position:absolute;left:0;top:0}
+.passage:has(.alias:target){background:#f8e7bf;outline:6px solid #f8e7bf}
+@media print{.timestamps,.cue,.recording,.controls,.more,header,footer{display:none}}

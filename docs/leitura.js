@@ -16,6 +16,15 @@ if (recording) {
   const restore = recording.querySelector(".restore");
   const cues = Array.from(document.querySelectorAll(".cue"));
   watch.hidden = false;
+  const timestamps = document.querySelector(".timestamps");
+  if (timestamps) {
+    timestamps.hidden = false;
+    timestamps.addEventListener("click", () => {
+      const visible = prose.classList.toggle("timed");
+      timestamps.setAttribute("aria-pressed", visible);
+      timestamps.querySelector("span").textContent = visible ? "Ocultar horários" : "Mostrar horários";
+    });
+  }
   function switchPlayer(enabled) {
     scene.hidden = watch.hidden = enabled;
     restore.hidden = video.hidden = !enabled;
@@ -162,7 +171,7 @@ function openPanel(mode) {
   if (document.querySelector("script[data-acervo]")) return;
   const script = document.createElement("script");
   script.dataset.acervo = "";
-  script.src = "acervo.js";
+  script.src = "acervo.js?v=2";
   script.onload = showResults;
   script.onerror = () => {
     statusLine.textContent = "Não foi possível carregar o acervo. Feche e tente novamente.";
