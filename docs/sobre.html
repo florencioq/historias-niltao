@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sobre · Histórias do Niltão</title>
+<meta name="description" content="Entre os bondes do Benfica e os telégrafos dos Correios, Niltão conta como cresceu em Fortaleza e conheceu Olímpia.">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Sobre · Histórias do Niltão">
+<meta property="og:description" content="Entre os bondes do Benfica e os telégrafos dos Correios, Niltão conta como cresceu em Fortaleza e conheceu Olímpia.">
+<meta property="og:image" content="https://florencioq.github.io/historias-niltao/assets/capa.webp">
+<meta name="theme-color" content="#faf2dc">
+<link rel="icon" href="assets/simbolo.svg">
+<link rel="preload" href="fontes/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<script defer src="leitura.js"></script>
+</head>
+<body class="about" id="topo">
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header><div class="wrap mast">
+<a class="brand" href="index.html"><img src="assets/simbolo.svg" width="51" height="45" alt="">Niltão</a>
+<nav aria-label="Navegação principal">
+<a id="nav-inicio" href="index.html#topo">Início</a>
+<a id="nav-historias" href="index.html#historias">Histórias</a>
+<a id="nav-sobre" href="sobre.html" aria-current="page">Sobre</a>
+</nav>
+<div class="tools">
+<button aria-label="Buscar histórias" data-open="search"><svg class="ico search" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><span>Buscar</span></button>
+<button aria-label="Histórias salvas" data-open="saved"><svg class="ico bookmark" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-4.5L5 21z"/></svg><span>Salvas</span></button>
+</div></div></header>
+<main id="conteudo" class="wrap"><article class="reader about-text">
+<p class="eyebrow">Sobre a coleção</p><h1>Histórias do Niltão</h1><img class="cover" width="1610" height="977" src="assets/capa.webp" fetchpriority="high" alt="Niltão sorri ao lado de um bonde nas ruas de Fortaleza, em ilustração de época.">
+<div class="prose">
+<p>Na Fortaleza que Niltão conheceu, um bonde passava em frente à casa da família no Benfica. Foi de bonde que ele voltou para casa de madrugada, ainda menino, depois de seguir um bloco de carnaval até a Praça José de Alencar.</p>
+<p>Em três conversas gravadas em família, Nilton lembra a cachorra Baleia, as costuras de dona Sinhá, o primeiro emprego nos Correios e o dia em que Olímpia reparou na aliança dele.</p>
+<h2>As gravações</h2>
+<ul class="sources"><li><a href="01-o-bigode-de-pompeu.html">20/07/2013 · 52:54</a>
+    <a download href="textos/Niltao_Parte_1.txt">Baixar texto <svg class="ico external" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a></li><li><a href="08-baleia-a-policial-que-roubava.html">21/07/2013 · 52:50</a>
+    <a download href="textos/Niltao_Parte_2.txt">Baixar texto <svg class="ico external" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a></li><li><a href="17-um-vestido-de-memoria.html">31/10/2015 · 16:34</a>
+    <a download href="textos/Niltao_2015-10-31.txt">Baixar texto <svg class="ico external" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a></li></ul>
+<p>Os 19 capítulos seguem a ordem das conversas. Algumas histórias voltam em outros dias, com detalhes diferentes. Cada capítulo traz o trecho em vídeo e sua transcrição.</p>
+<p>Os títulos e as ilustrações são desta edição. O retrato foi inspirado nas imagens de Niltão em 2015. A arte criada com inteligência artificial evoca os cartazes urbanos brasileiros dos anos 1950 e 1960.</p>
+<p>A transcrição foi feita com reconhecimento de voz e revisão do áudio. Os horários são aproximados. Os colchetes indicam sons, falas pouco audíveis e leituras incertas. A grafia dos nomes pode variar.</p>
+<a class="cta" href="index.html#historias">Ver as histórias <svg class="ico right" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></article></main>
+<footer class="wrap"><a class="brand" href="index.html"><img src="assets/simbolo.svg" alt="" width="40" height="34">Niltão</a>
+<a href="#topo">Voltar ao topo <svg class="ico up" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></footer>
+<dialog aria-labelledby="panel-title">
+<div class="bar"><h2 id="panel-title">Buscar histórias</h2><button class="close-panel" aria-label="Fechar"><svg class="ico close" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+<label class="field"><svg class="ico search" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="Buscar por título ou trecho" placeholder="Buscar por título ou trecho…" autocomplete="off"></label>
+<p class="status" role="status"></p>
+<div class="results"></div>
+</dialog>
+<noscript><style>.tools,.views,.save,.size,.cue,.guide{display:none}</style></noscript>
+</body></html>

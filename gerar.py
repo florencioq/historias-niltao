@@ -1,0 +1,219 @@
+"""Gera a edição estática das conversas com a biblioteca padrão do Python."""
+from pathlib import Path
+from html import escape
+import json
+import math
+import re
+import unicodedata
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / 'docs'
+BOOK = 'Histórias do Niltão'
+SITE = 'https://florencioq.github.io/historias-niltao/'
+DESCRIPTION = 'Entre os bondes do Benfica e os telégrafos dos Correios, Niltão conta como cresceu em Fortaleza e conheceu Olímpia.'
+
+ICONS = {
+    'play': '<path fill="currentColor" d="M6 4v16l13-8z"/>',
+    'external': '<path d="M6 18 18 6M7 6h11v11"/>',
+    'search': '<circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/>',
+    'bookmark': '<path d="M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-4.5L5 21z"/>',
+    'right': '<path d="M4 12h16m-7-7 7 7-7 7"/>',
+    'left': '<path d="M20 12H4m7-7-7 7 7 7"/>',
+    'up': '<path d="M12 20V4m-7 7 7-7 7 7"/>',
+    'grid': ''.join(f'<rect x="{x}" y="{y}" width="7" height="7" rx=".8"/>' for x in (3,14) for y in (3,14)),
+    'list': '<path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13"/>',
+    'book': '<path d="M12 6C9 4 5 4 2 4v15q6-1 10 1 4-2 10-1V4c-3 0-7 0-10 2v14"/>',
+    'clock': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    'close': '<path d="m5 5 14 14M19 5 5 19"/>',
+}
+
+def icon(key):
+    return f'<svg class="ico {key}" aria-hidden="true" viewBox="0 0 24 24">{ICONS[key]}</svg>'
+
+def slug(s):
+    ascii_text = unicodedata.normalize('NFKD', s).encode('ascii','ignore').decode()
+    return re.sub('[^a-z0-9]+', '-', ascii_text.lower()).strip('-')
+
+def clock(seconds):
+    return f'{seconds//60:02}:{seconds%60:02}'
+
+
+def read_book():
+    records = json.loads((ROOT / 'capitulos.json').read_text('utf-8-sig'))
+    stories = []
+    for record in records:
+        filename = record['name']
+        source = (OUT / 'textos' / filename).read_text('utf-8-sig')
+        date = source.splitlines()[2].split()[0]
+        blocks = re.findall(r'(?ms)^\[(\d+):(\d+)\]\n(.*?)(?=^\[\d+:\d+\]|\Z)', source)
+        cues = [(int(m)*60 + int(s), text.strip()) for m,s,text in blocks]
+        end = cues[-1][0]
+        starts = [t for t,_ in record['stories']]
+        assert starts[0] == 0 and starts == sorted(set(starts)) and starts[-1] < end
+        assert all(x in dict(cues) for x in starts[1:])
+        record.update(date=date, duration=clock(end), first=len(stories))
+        for (t,title), stop in zip(record['stories'], starts[1:]+[end]):
+            sid = f'{len(stories)+1:02}'
+            passages = [(time,block) for time,block in cues if t <= time < stop or time == stop == end]
+            text = '\n'.join(p for _,p in passages)
+            stories.append(dict(id=sid, title=title, text=text, passages=passages, start=t,
+                                date=date, duration=clock(stop-t), image=f'assets/{sid}.webp',
+                                thumb=f'assets/{sid}.webp', url=f'{sid}-{slug(title)}.html',
+                                minutes=math.ceil(len(text.split())/200)))
+        assert sum(len(s['passages']) for s in stories[record['first']:]) == len(cues)
+    return stories, records
+
+
+def save_button(story):
+    return f'<button class="save" data-id="{story["id"]}" aria-label="Salvar {escape(story["title"])}" aria-pressed="false">{icon("bookmark")}</button>'
+
+def frame(page, title, description, body, image='assets/capa.webp'):
+    tab = {'home':'inicio','story':'historias','about':'sobre'}[page]
+    def nav(key, label, url):
+        current = ' aria-current="page"' if tab == key else ''
+        return f'<a id="nav-{key}" href="{url}"{current}>{label}</a>'
+    index = '' if page == 'home' else 'index.html'
+    return f'''<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(title)}</title>
+<meta name="description" content="{escape(description)}">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="{escape(title)}">
+<meta property="og:description" content="{escape(description)}">
+<meta property="og:image" content="{SITE}{image}">
+<meta name="theme-color" content="#faf2dc">
+<link rel="icon" href="assets/simbolo.svg">
+<link rel="preload" href="fontes/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<script defer src="leitura.js"></script>
+</head>
+<body class="{page}" id="topo">
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header><div class="wrap mast">
+<a class="brand" href="index.html"><img src="assets/simbolo.svg" width="51" height="45" alt="">Niltão</a>
+<nav aria-label="Navegação principal">
+{nav("inicio","Início",index+"#topo")}
+{nav("historias","Histórias",index+"#historias")}
+{nav("sobre","Sobre","sobre.html")}
+</nav>
+<div class="tools">
+<button aria-label="Buscar histórias" data-open="search">{icon("search")}<span>Buscar</span></button>
+<button aria-label="Histórias salvas" data-open="saved">{icon("bookmark")}<span>Salvas</span></button>
+</div></div></header>
+<main id="conteudo" class="wrap">{body}</main>
+<footer class="wrap"><a class="brand" href="index.html"><img src="assets/simbolo.svg" alt="" width="40" height="34">Niltão</a>
+<a href="#topo">Voltar ao topo {icon('up')}</a></footer>
+<dialog aria-labelledby="panel-title">
+<div class="bar"><h2 id="panel-title">Buscar histórias</h2><button class="close-panel" aria-label="Fechar">{icon('close')}</button></div>
+<label class="field">{icon('search')}<input type="search" aria-label="Buscar por título ou trecho" placeholder="Buscar por título ou trecho…" autocomplete="off"></label>
+<p class="status" role="status"></p>
+<div class="results"></div>
+</dialog>
+<noscript><style>.tools,.views,.save,.size,.cue,.guide{{display:none}}</style></noscript>
+</body></html>'''
+
+def cover():
+    return '<img class="cover" width="1610" height="977" src="assets/capa.webp" fetchpriority="high" alt="Niltão sorri ao lado de um bonde nas ruas de Fortaleza, em ilustração de época.">'
+
+
+def card(s):
+    lazy = 'loading="lazy"' if int(s['id']) > 3 else ''
+    return f'''<article class="card">
+<a href="{s['url']}"><div class="print"><img {lazy} src="{s['thumb']}" alt=""></div>
+<div class="card-info"><div class="meta"><span>História {s['id']}</span>{icon('clock')}{s['minutes']} min</div>
+<h3>{escape(s['title'])}</h3></div></a>{save_button(s)}</article>'''
+
+def homepage(stories):
+    items = '\n'.join(map(card, stories))
+    body = f'''
+<section class="hero"><div class="intro">
+<p class="eyebrow">Fortaleza &nbsp;·&nbsp; Ceará</p>
+<h1>Histórias do<br><span>Niltão</span></h1>
+<p class="summary">{DESCRIPTION}</p>
+<a class="cta" href="{stories[0]["url"]}">{icon("book")}Começar a ler{icon("right")}</a></div>
+<div class="poster">{cover()}</div></section>
+<section id="historias" aria-labelledby="collection">
+<div class="bar library"><h2 id="collection">Todas as histórias</h2><div class="rule"></div>
+<div class="views" role="group" aria-label="Visualização">
+<button aria-pressed="true" aria-label="Em grade" title="Em grade" data-view="grid">{icon("grid")}</button>
+<button aria-pressed="false" aria-label="Em lista" title="Em lista" data-view="list">{icon("list")}</button>
+</div></div><div class="cards">{items}</div></section>'''
+    return frame('home', BOOK, DESCRIPTION, body)
+
+def recording(s):
+    src = f'videos/{s["id"]}.mp4'
+    return f'''<figure class="recording">
+<div class="player">
+<img class="scene" src="{s['image']}" alt="">
+<button class="watch" hidden>{icon('play')} Assistir ao vídeo <span>{s['duration']}</span></button>
+<video hidden preload="none" controls playsinline aria-label="{escape(s['title'])}" src="{src}"></video>
+</div>
+<figcaption>
+<span>Gravado em {s['date']}</span>
+<button class="restore" hidden>{icon("left")} Ver ilustração</button>
+<a href="{src}" target="_blank" rel="noopener">Abrir vídeo {icon('external')}</a>
+</figcaption>
+</figure>'''
+
+
+def passage(time, block, start):
+    lines = ''.join(f'<p>{escape(line)}</p>' for line in block.splitlines())
+    label = clock(time)
+    return f'''<section class="passage" id="t{time}">
+<button class="cue" data-pos="{time-start}" aria-label="Ouvir este trecho, {label} na gravação original">{icon("play")}{label}</button>
+<div>{lines}</div></section>'''
+
+
+def chapter(stories, idx):
+    s = stories[idx]
+    paragraphs = '\n'.join(passage(t, b, s['start']) for t,b in s['passages'])
+    def link(step, label, arrow):
+        if 0 <= idx + step < len(stories):
+            other = stories[idx+step]
+            return f'<a href="{other["url"]}"><span>{icon(arrow)}{label}</span>{escape(other["title"])}</a>'
+        return '<a href="index.html#historias"><span>Todas as histórias</span></a>'
+    body = f'''
+<article class="reader"><div class="bar controls">
+<a href="index.html#historias">{icon("left")}Todas as histórias</a>
+<div class="size"><button aria-label="Diminuir letra" data-size="-1">A−</button><button aria-label="Aumentar letra" data-size="1">A+</button></div>
+{save_button(s)}</div>
+<p class="eyebrow">História {s['id']} de {len(stories)}</p>
+<h1>{escape(s['title'])}</h1>
+<div class="time">{icon('clock')} {s['minutes']} min de leitura</div>
+{recording(s)}
+<p class="guide">Os horários indicam a posição na gravação original. Clique em um horário para assistir ao trecho.</p>\n<div class="prose">{paragraphs}</div>
+<nav class="more" aria-label="Outras histórias">{link(-1,'Anterior','left')}{link(1,'Próxima','right')}</nav>
+</article>'''
+    return frame('story', s['title']+' · '+BOOK, s['text'][:155].rsplit(' ',1)[0]+'…', body, s['image'])
+
+def about(stories, records):
+    entries = ''.join(f"""<li><a href="{stories[r['first']]['url']}">{r['date']} · {r['duration']}</a>
+    <a download href="textos/{r['name']}">Baixar texto {icon('external')}</a></li>""" for r in records)
+    body = f'''<article class="reader about-text">
+<p class="eyebrow">Sobre a coleção</p><h1>{BOOK}</h1>{cover()}
+<div class="prose">
+<p>Na Fortaleza que Niltão conheceu, um bonde passava em frente à casa da família no Benfica. Foi de bonde que ele voltou para casa de madrugada, ainda menino, depois de seguir um bloco de carnaval até a Praça José de Alencar.</p>
+<p>Em três conversas gravadas em família, Nilton lembra a cachorra Baleia, as costuras de dona Sinhá, o primeiro emprego nos Correios e o dia em que Olímpia reparou na aliança dele.</p>
+<h2>As gravações</h2>
+<ul class="sources">{entries}</ul>
+<p>Os {len(stories)} capítulos seguem a ordem das conversas. Algumas histórias voltam em outros dias, com detalhes diferentes. Cada capítulo traz o trecho em vídeo e sua transcrição.</p>
+<p>Os títulos e as ilustrações são desta edição. O retrato foi inspirado nas imagens de Niltão em 2015. A arte criada com inteligência artificial evoca os cartazes urbanos brasileiros dos anos 1950 e 1960.</p>
+<p>A transcrição foi feita com reconhecimento de voz e revisão do áudio. Os horários são aproximados. Os colchetes indicam sons, falas pouco audíveis e leituras incertas. A grafia dos nomes pode variar.</p>
+<a class="cta" href="index.html#historias">Ver as histórias {icon("right")}</a></div></article>'''
+    return frame('about', 'Sobre · '+BOOK, DESCRIPTION, body)
+
+
+if __name__ == '__main__':
+    stories, records = read_book()
+    def write(file, html):
+        (OUT / file).write_text(html+'\n', encoding='utf-8')
+    write('index.html', homepage(stories))
+    write('sobre.html', about(stories, records))
+    for i, story in enumerate(stories):
+        write(story['url'], chapter(stories, i))
+    index = [{k:s[k] for k in ('id','title','url','thumb','passages')} for s in stories]
+    write('acervo.js', 'window.acervo = '+json.dumps(index, ensure_ascii=False)+';')
+    (OUT / '.nojekyll').touch()
