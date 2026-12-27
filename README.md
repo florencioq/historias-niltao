@@ -12,10 +12,10 @@ Use **Mostrar horários** para ver os tempos das gravações completas. Ao clica
 
 ## Manter a edição
 
-- Edite a prosa em `Historias-do-Niltao.md`. Os títulos correspondem a `capitulos.json` e cada marca indica o início aproximado de uma passagem na gravação inteira. O gerador exporta a edição para `docs/textos/Historias-do-Niltao.txt`.
+- Edite a prosa em `Historias-do-Niltao.md`. A ordem dos capítulos nesse arquivo define a sequência de leitura, da infância à vida adulta. Para alterá-la, mova os capítulos inteiros e renumere os títulos. Os títulos correspondem a `capitulos.json` e cada marca indica o início aproximado de uma passagem na gravação inteira. O gerador exporta a edição para `docs/textos/Historias-do-Niltao.txt`.
 - As três transcrições em `docs/textos/Niltao_*.txt` usam a marcação `[MM:SS]`. Em cada arquivo, a última marca indica o fim da gravação.
-- `capitulos.json` define os títulos e os inícios em segundos na ordem das conversas. Cada início deve corresponder a uma marca, exceto o zero inicial.
+- `capitulos.json` define os títulos e os inícios em segundos na ordem das conversas. Essa ordem mantém os identificadores dos vídeos, ilustrações, endereços e favoritos. Conserve-a ao reorganizar a leitura. Cada início deve corresponder a uma marca, exceto o zero inicial.
 - Execute `python gerar.py` com Python 3.9 ou posterior após alterar os textos. O gerador atualiza o índice, as páginas e a busca. Confira os endereços antigos ao renomear histórias.
-- Para refazer os vídeos após alterar os cortes, instale o FFmpeg e execute `python videos.py "parte1.mp4" "parte2.mp4" "2015.mp4"` com os caminhos dos três originais. O script substitui os clipes numerados em `docs/videos`. Mantenha a numeração das imagens WebP em `docs/assets` de acordo com a ordem do índice.
+- Para refazer os vídeos após alterar os cortes, instale o FFmpeg e execute `python videos.py "parte1.mp4" "parte2.mp4" "2015.mp4"` com os caminhos dos três originais. O script substitui os clipes numerados em `docs/videos`. Mantenha a numeração das imagens WebP em `docs/assets` de acordo com a ordem de `capitulos.json`.
 - A pasta `docs` é o site completo. Ela inclui vídeos e relatos familiares. Publicá-la também disponibiliza os arquivos de mídia e texto. A URL de compartilhamento está em `SITE`, em `gerar.py`.
 - As fontes Barlow Condensed, Fraunces, DM Sans e Source Serif 4 e suas licenças ficam em `docs/fontes`. Não há dependências externas em tempo de leitura.

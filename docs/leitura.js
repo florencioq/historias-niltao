@@ -138,7 +138,7 @@ function showResults() {
     image.src = story.thumb;
     const label = document.createElement("span");
     const number = document.createElement("small");
-    number.textContent = "História " + story.id;
+    number.textContent = "História " + story.number;
     label.append(number, story.title);
     if (query && !onlySaved) {
       const hit = story.passages.find(([,text]) => normalize(text).includes(query));
@@ -171,7 +171,7 @@ function openPanel(mode) {
   if (document.querySelector("script[data-acervo]")) return;
   const script = document.createElement("script");
   script.dataset.acervo = "";
-  script.src = "acervo.js?v=2";
+  script.src = "acervo.js?v=3";
   script.onload = showResults;
   script.onerror = () => {
     statusLine.textContent = "Não foi possível carregar o acervo. Feche e tente novamente.";

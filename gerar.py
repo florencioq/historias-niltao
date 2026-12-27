@@ -42,14 +42,15 @@ def read_narratives():
     source = (ROOT / 'Historias-do-Niltao.md').read_text('utf-8-sig')
     parts = re.split(r'(?m)^## (\d{2})\. (.+)$', source)[1:]
     chapters = {}
-    for sid, title, body in zip(*[iter(parts)]*3):
-        assert sid == f'{len(chapters)+1:02}', f'Número fora de sequência: {sid}'
+    for number, title, body in zip(*[iter(parts)]*3):
+        assert number == f'{len(chapters)+1:02}', f'Número fora de sequência: {number}'
+        assert title not in chapters, f'Título repetido: {title}'
         pieces = re.split(r'(?m)^\[(\d{2}):([0-5]\d)\] ', body.strip())
-        assert not pieces[0], f'Marca inicial ausente no capítulo {sid}'
+        assert not pieces[0], f'Marca inicial ausente no capítulo {number}'
         passages = [(int(m)*60 + int(s), text.strip())
                     for m, s, text in zip(*[iter(pieces[1:])]*3)]
         assert all(p and not re.search(r'(?m)^(?:—|\[)', p) for _, p in passages)
-        chapters[sid] = (title, passages)
+        chapters[title] = (number, passages)
     return chapters
 
 
@@ -67,11 +68,11 @@ def read_book():
         starts = [t for t,_ in record['stories']]
         assert starts[0] == 0 and starts == sorted(set(starts)) and starts[-1] < end
         assert all(x in cues for x in starts[1:])
-        record.update(date=date, duration=clock(end), first=len(stories))
+        record.update(date=date, duration=clock(end), first=record['stories'][0][1])
         for (t,title), stop in zip(record['stories'], starts[1:]+[end]):
             sid = f'{len(stories)+1:02}'
-            heading, passages = narratives[sid]
-            assert heading == title, f'Título divergente no capítulo {sid}'
+            # O identificador da gravação é permanente. A numeração de leitura vem do manuscrito.
+            number, passages = narratives[title]
             times = [pos for pos,_ in passages]
             assert times == sorted(set(times)) and t <= times[0] <= t+2 and times[-1] < stop, title
             # Links para os horários da edição anterior continuam válidos.
@@ -81,12 +82,15 @@ def read_book():
                     prev = max((pos for pos in times if pos <= cue), default=times[0])
                     aliases[prev].append(cue)
             text = '\n'.join(p for _,p in passages)
-            stories.append(dict(id=sid, title=title, text=text, passages=passages, start=t, aliases=aliases,
+            stories.append(dict(id=sid, number=number, title=title, text=text, passages=passages, start=t, aliases=aliases,
                                 date=date, duration=clock(stop-t), image=f'assets/{sid}.webp',
                                 thumb=f'assets/{sid}.webp', url=f'{sid}-{slug(title)}.html',
                                 minutes=math.ceil(len(text.split())/200)))
-    assert len(stories) == len(narratives)
-    return stories, records
+    by_title = {s['title']: s for s in stories}
+    assert len(by_title) == len(stories) and by_title.keys() == narratives.keys()
+    for record in records:
+        record['url'] = by_title[record['first']]['url']
+    return [by_title[title] for title in narratives], records
 
 
 def save_button(story):
@@ -113,7 +117,7 @@ def frame(page, title, description, body, image='assets/capa.webp'):
 <link rel="icon" href="assets/simbolo.svg">
 <link rel="preload" href="fontes/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css?v=2">
-<script defer src="leitura.js?v=2"></script>
+<script defer src="leitura.js?v=3"></script>
 </head>
 <body class="{page}" id="topo">
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -145,10 +149,10 @@ def cover():
 
 
 def card(s):
-    lazy = 'loading="lazy"' if int(s['id']) > 3 else ''
+    lazy = 'loading="lazy"' if int(s['number']) > 3 else ''
     return f'''<article class="card">
 <a href="{s['url']}"><div class="print"><img {lazy} src="{s['thumb']}" alt=""></div>
-<div class="card-info"><div class="meta"><span>História {s['id']}</span>{icon('clock')}{s['minutes']} min</div>
+<div class="card-info"><div class="meta"><span>História {s['number']}</span>{icon('clock')}{s['minutes']} min</div>
 <h3>{escape(s['title'])}</h3></div></a>{save_button(s)}</article>'''
 
 def homepage(stories):
@@ -206,7 +210,7 @@ def chapter(stories, idx):
 <a href="index.html#historias">{icon("left")}Todas as histórias</a>
 <div class="size"><button aria-label="Diminuir letra" data-size="-1">A−</button><button aria-label="Aumentar letra" data-size="1">A+</button></div>
 {save_button(s)}</div>
-<p class="eyebrow">História {s['id']} de {len(stories)}</p>
+<p class="eyebrow">História {s['number']} de {len(stories)}</p>
 <h1>{escape(s['title'])}</h1>
 <div class="time">{icon('clock')} {s['minutes']} min de leitura</div>
 {recording(s)}
@@ -217,7 +221,7 @@ def chapter(stories, idx):
     return frame('story', s['title']+' · '+BOOK, s['text'][:155].rsplit(' ',1)[0]+'…', body, s['image'])
 
 def about(stories, records):
-    entries = ''.join(f"""<li><a href="{stories[r['first']]['url']}">{r['date']} · {r['duration']}</a>
+    entries = ''.join(f"""<li><a href="{r['url']}">{r['date']} · {r['duration']}</a>
     <a download href="textos/{r['name']}">Baixar transcrição {icon('external')}</a></li>""" for r in records)
     body = f'''<article class="reader about-text">
 <p class="eyebrow">Sobre a coleção</p><h1>{BOOK}</h1>{cover()}
@@ -225,7 +229,8 @@ def about(stories, records):
 <p>Na Fortaleza que Niltão conheceu, um bonde passava em frente à casa da família no Benfica. Foi de bonde que ele voltou para casa de madrugada, ainda menino, depois de seguir um bloco de carnaval até a Praça José de Alencar.</p>
 <p>Em três conversas gravadas em família, Nilton lembra a cachorra Baleia, as costuras de dona Sinhá, o primeiro emprego nos Correios e o dia em que Olímpia reparou na aliança dele.</p>
 <h2>As histórias em primeira pessoa</h2>
-<p>Os {len(stories)} capítulos são adaptações das conversas. As perguntas e respostas foram reunidas em narrativas na voz de Niltão. A edição preserva expressões dele e acompanha a ordem das gravações. Quando uma lembrança volta com detalhes diferentes, cada versão permanece no dia em que foi contada.</p>
+<p>Os {len(stories)} capítulos são adaptações das conversas. As perguntas e respostas foram reunidas em narrativas na voz de Niltão. A leitura começa na infância no Benfica, passa pela adolescência e pelo trabalho nos Correios e chega à vida com Olímpia e às lembranças de parentes e amigos.</p>
+<p>A ordem é aproximada. Quando Niltão mistura épocas, o episódio principal orienta a posição do capítulo. As datas junto aos vídeos indicam quando a família gravou cada conversa.</p>
 <a class="cta" download href="textos/Historias-do-Niltao.txt">Baixar as 19 histórias {icon('book')}</a>
 <h2>As gravações e transcrições</h2>
 <ul class="sources">{entries}</ul>
@@ -240,15 +245,15 @@ if __name__ == '__main__':
     stories, records = read_book()
     def write(file, html):
         (OUT / file).write_text(html+'\n', encoding='utf-8')
-    edition = [BOOK, 'Narrativas em primeira pessoa adaptadas das gravações de 2013 e 2015.']
+    edition = [BOOK, 'Narrativas em primeira pessoa adaptadas das gravações de 2013 e 2015, em ordem cronológica aproximada.']
     for s in stories:
-        edition.append(f"{s['id']}. {s['title']}")
+        edition.append(f"{s['number']}. {s['title']}")
         edition.extend(block for _, block in s['passages'])
     write('textos/Historias-do-Niltao.txt', '\n\n'.join(edition))
     write('index.html', homepage(stories))
     write('sobre.html', about(stories, records))
     for i, story in enumerate(stories):
         write(story['url'], chapter(stories, i))
-    index = [{k:s[k] for k in ('id','title','url','thumb','passages')} for s in stories]
+    index = [{k:s[k] for k in ('id','number','title','url','thumb','passages')} for s in stories]
     write('acervo.js', 'window.acervo = '+json.dumps(index, ensure_ascii=False)+';')
     (OUT / '.nojekyll').touch()
