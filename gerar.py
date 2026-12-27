@@ -40,24 +40,29 @@ def clock(seconds):
 
 def read_narratives():
     source = (ROOT / 'Historias-do-Niltao.md').read_text('utf-8-sig')
-    parts = re.split(r'(?m)^## (\d{2})\. (.+)$', source)[1:]
+    parts = re.split(r'(?m)^##(?: (\d{2})\. |# )(.+)$', source)[1:]
     chapters = {}
+    sections = {}
     for number, title, body in zip(*[iter(parts)]*3):
-        assert number == f'{len(chapters)+1:02}', f'Número fora de sequência: {number}'
-        assert title not in chapters, f'Título repetido: {title}'
+        assert title not in sections, f'Título repetido: {title}'
+        if number:
+            assert number == f'{len(chapters)+1:02}', f'Número fora de sequência: {number}'
+            current = chapters[title] = []
+        assert chapters, 'Seção sem capítulo'
+        current.append(title)
         pieces = re.split(r'(?m)^\[(\d{2}):([0-5]\d)\] ', body.strip())
-        assert not pieces[0], f'Marca inicial ausente no capítulo {number}'
+        assert not pieces[0], f'Marca inicial ausente em {title}'
         passages = [(int(m)*60 + int(s), text.strip())
                     for m, s, text in zip(*[iter(pieces[1:])]*3)]
         assert all(p and not re.search(r'(?m)^(?:—|\[)', p) for _, p in passages)
-        chapters[title] = (number, passages)
-    return chapters
+        sections[title] = passages
+    return chapters, sections
 
 
 def read_book():
-    narratives = read_narratives()
+    chapters, sections = read_narratives()
     records = json.loads((ROOT / 'capitulos.json').read_text('utf-8-sig'))
-    stories = []
+    clips = {}
     for record in records:
         filename = record['name']
         source = (OUT / 'textos' / filename).read_text('utf-8-sig')
@@ -70,9 +75,9 @@ def read_book():
         assert all(x in cues for x in starts[1:])
         record.update(date=date, duration=clock(end), first=record['stories'][0][1])
         for (t,title), stop in zip(record['stories'], starts[1:]+[end]):
-            sid = f'{len(stories)+1:02}'
-            # O identificador da gravação é permanente. A numeração de leitura vem do manuscrito.
-            number, passages = narratives[title]
+            sid = f'{len(clips)+1:02}'
+            assert title not in clips, f'Gravação repetida: {title}'
+            passages = sections[title]
             times = [pos for pos,_ in passages]
             assert times == sorted(set(times)) and t <= times[0] <= t+2 and times[-1] < stop, title
             # Links para os horários da edição anterior continuam válidos.
@@ -81,16 +86,27 @@ def read_book():
                 if (t <= cue < stop or cue == stop == end) and cue not in aliases:
                     prev = max((pos for pos in times if pos <= cue), default=times[0])
                     aliases[prev].append(cue)
-            text = '\n'.join(p for _,p in passages)
-            stories.append(dict(id=sid, number=number, title=title, text=text, passages=passages, start=t, aliases=aliases,
-                                date=date, duration=clock(stop-t), image=f'assets/{sid}.webp',
-                                thumb=f'assets/{sid}.webp', url=f'{sid}-{slug(title)}.html',
-                                minutes=math.ceil(len(text.split())/200)))
-    by_title = {s['title']: s for s in stories}
-    assert len(by_title) == len(stories) and by_title.keys() == narratives.keys()
+            clips[title] = dict(id=sid, title=title, passages=passages, start=t, aliases=aliases,
+                                date=date, duration=clock(stop-t))
+    assert clips.keys() == sections.keys()
+    stories = []
+    urls = {}
+    for number, (title, names) in enumerate(chapters.items(), 1):
+        # O primeiro vídeo mantém o endereço, a ilustração e os favoritos do capítulo.
+        parts = [clips[name] for name in names]
+        sid = parts[0]['id']
+        url = f'{sid}-{slug(title)}.html'
+        anchors = [t for part in parts for pos, extra in part['aliases'].items() for t in [pos, *extra]]
+        assert len(set(anchors)) == len(anchors), f'Horários repetidos em {title}'
+        for name in names:
+            urls[name] = url
+        text = '\n'.join(p for part in parts for _, p in part['passages'])
+        stories.append(dict(id=sid, number=f'{number:02}', title=title, text=text,
+                            parts=parts, image=f'assets/{sid}.webp', thumb=f'assets/{sid}.webp',
+                            url=url, minutes=math.ceil(len(text.split())/200)))
     for record in records:
-        record['url'] = by_title[record['first']]['url']
-    return [by_title[title] for title in narratives], records
+        record['url'] = urls[record['first']]
+    return stories, records
 
 
 def save_button(story):
@@ -117,7 +133,7 @@ def frame(page, title, description, body, image='assets/capa.webp'):
 <link rel="icon" href="assets/simbolo.svg">
 <link rel="preload" href="fontes/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css?v=2">
-<script defer src="leitura.js?v=3"></script>
+<script defer src="leitura.js?v=4"></script>
 </head>
 <body class="{page}" id="topo">
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -172,11 +188,11 @@ def homepage(stories):
 </div></div><div class="cards">{items}</div></section>'''
     return frame('home', BOOK, DESCRIPTION, body)
 
-def recording(s):
+def recording(s, image):
     src = f'videos/{s["id"]}.mp4'
     return f'''<figure class="recording">
 <div class="player">
-<img class="scene" src="{s['image']}" alt="">
+<img class="scene" src="{image}" alt="">
 <button class="watch" hidden>{icon('play')} Assistir ao vídeo <span>{s['duration']}</span></button>
 <video hidden preload="none" controls playsinline aria-label="{escape(s['title'])}" src="{src}"></video>
 </div>
@@ -197,9 +213,19 @@ def passage(time, block, start, aliases):
 <div>{lines}</div></section>'''
 
 
+def chapter_part(s, image, first):
+    paragraphs = '\n'.join(passage(t, b, s['start'], s['aliases'][t]) for t,b in s['passages'])
+    heading = '' if first else f'''<p class="eyebrow">Outro relato · {s['date']}</p>
+<h2>{escape(s['title'])}</h2>'''
+    return f'''<section class="account">{heading}
+{recording(s, image)}
+<div class="guide"><span>Relato adaptado em primeira pessoa</span>
+<button hidden class="timestamps" aria-pressed="false">{icon("clock")}<span>Mostrar horários</span></button></div>\n<div class="prose narrative">{paragraphs}</div></section>'''
+
+
 def chapter(stories, idx):
     s = stories[idx]
-    paragraphs = '\n'.join(passage(t, b, s['start'], s['aliases'][t]) for t,b in s['passages'])
+    accounts = '\n'.join(chapter_part(part, s['image'], i == 0) for i, part in enumerate(s['parts']))
     def link(step, label, arrow):
         if 0 <= idx + step < len(stories):
             other = stories[idx+step]
@@ -213,9 +239,7 @@ def chapter(stories, idx):
 <p class="eyebrow">História {s['number']} de {len(stories)}</p>
 <h1>{escape(s['title'])}</h1>
 <div class="time">{icon('clock')} {s['minutes']} min de leitura</div>
-{recording(s)}
-<div class="guide"><span>Relato adaptado em primeira pessoa</span>
-<button hidden class="timestamps" aria-pressed="false">{icon("clock")}<span>Mostrar horários</span></button></div>\n<div class="prose narrative">{paragraphs}</div>
+{accounts}
 <nav class="more" aria-label="Outras histórias">{link(-1,'Anterior','left')}{link(1,'Próxima','right')}</nav>
 </article>'''
     return frame('story', s['title']+' · '+BOOK, s['text'][:155].rsplit(' ',1)[0]+'…', body, s['image'])
@@ -248,12 +272,23 @@ if __name__ == '__main__':
     edition = [BOOK, 'Narrativas em primeira pessoa adaptadas das gravações de 2013 e 2015, em ordem cronológica aproximada.']
     for s in stories:
         edition.append(f"{s['number']}. {s['title']}")
-        edition.extend(block for _, block in s['passages'])
+        for i, part in enumerate(s['parts']):
+            if i:
+                edition.append(f"{part['title']} (outro relato, de {part['date']})")
+            edition.extend(block for _, block in part['passages'])
     write('textos/Historias-do-Niltao.txt', '\n\n'.join(edition))
     write('index.html', homepage(stories))
     write('sobre.html', about(stories, records))
     for i, story in enumerate(stories):
         write(story['url'], chapter(stories, i))
-    index = [{k:s[k] for k in ('id','number','title','url','thumb','passages')} for s in stories]
+    index = []
+    for story in stories:
+        item = {k:story[k] for k in ('id','number','title','url','thumb')}
+        item['passages'] = []
+        for i, part in enumerate(story['parts']):
+            prefix = part['title'] + ' · ' if i else ''
+            item['passages'].extend((t, prefix + p if j == 0 else p)
+                                    for j, (t, p) in enumerate(part['passages']))
+        index.append(item)
     write('acervo.js', 'window.acervo = '+json.dumps(index, ensure_ascii=False)+';')
     (OUT / '.nojekyll').touch()

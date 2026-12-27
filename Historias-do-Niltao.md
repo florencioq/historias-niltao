@@ -54,32 +54,6 @@
 
 [11:28] É claro que de vez em quando os meninos se estranhavam. Nessas horas eu mandava a turma ir se deitar. Aí vinha a reclamação de que ninguém estava com sono, os pedidos pra ficar só mais um pedacinho. Até hoje eles se lembram disso. Nunca bati neles. E mamãe também nunca bateu em mim.
 
-[12:01] Mamãe tinha uma inteligência que me admirava. Eu era noivo da Sônia, filha de dona Jandira Mamede, secretária do Tribunal de Justiça. Nas férias, dona Jandira costumava ir à Bahia visitar um irmão médico. Tinha muito médico na família Mamede.
-
-[12:27] Antes de viajar, ela me deixava uma procuração. Eu recebia o ordenado dela, fazia os pagamentos e mandava o restante pra Bahia. Ela tinha dois filhos homens e uma filha. Nunca entendi por que, entre os três filhos e o noivo da filha, ela confiava aquele serviço a mim.
-
-[13:04] Quando acabei o noivado, procurei dona Jandira e contei o que tinha acontecido. Ela me disse que tinha muita pena de ver o compromisso desfeito, tamanha era a consideração que tinha por mim.
-
-[13:29] Mamãe recebeu a notícia de outro jeito. Achou que eu tinha feito muito bem. Já vinha me dizendo que era melhor terminar antes do casamento. Eu, todo resolvido, declarei que tão cedo não queria mulher perto de mim.
-
-[13:47] Aí chegou a Olímpia.
-
-[13:51] Veio de Canindé, onde tinha ido trabalhar por intermédio do doutor Plácido. Ele era irmão do marido de dona Ceci e tinha um cargo de chefia nos Correios.
-
-[14:17] Um dia mamãe me olhou e deu a entender que já tinha percebido o namoro. Tentei explicar que havia uma menina, mas que a coisa ainda estava no começo. Pra mamãe aquilo bastou. Queria que eu levasse a moça pra almoçar em casa no domingo.
-
-[14:38] Eu era técnico de aparelhos. Quando pegava na mão da Olímpia, tinha um rapaz lá da repartição que ficava olhando de lado, cheio de ciúme. Ainda me lembro do cabeção dele.
-
-[14:51] No domingo, a Olímpia foi lá em casa com a Margarida, uma colega nossa. Era a primeira vez que mamãe via a Olímpia.
-
-[15:05] Mamãe me chamou à parte. Estava certa de que, se eu me casasse com aquela moça, ia ser muito feliz. Fez questão de que eu guardasse bem o que ela estava me dizendo.
-
-[15:19] Até hoje me admiro. Bastou a presença da Olímpia. Com a Sônia, mamãe tinha insistido pra eu desfazer o noivado, certa de que com ela eu nunca seria feliz. Podia ter errado, claro. Ainda bem que acertou.
-
-[15:54] E pensar que mamãe quase não teve oportunidade de estudar. Meu avô casou umas oito ou dez vezes e teve trinta filhos. A primeira foi mamãe. Vieram os outros e ela ficou criando os irmãos.
-
-[16:14] Pra aqueles meninos, a irmã mais velha fazia as vezes de mãe. Os meninos que ela criou foram estudar, se formaram. E justo ela, a mais velha, a que tinha criado todo mundo, ficou sem poder estudar.
-
 ## 03. Na escola de dona Mimosa
 
 [15:57] Renê e Ronaldo eram meus colegas de infância lá do Benfica. O pai deles, seu Jorge, trabalhava de caixeiro numa loja de tecidos. A gente escolhia a fazenda e ele media com a trena, cortava e vendia o corte. Um homem bom, muito direito, de poucos recursos.
@@ -405,6 +379,34 @@ O instantinho de papai durou três meses.
 [39:14] Uma delas era a Arisa, filha do dono de uma fábrica de pregos. Família muito rica. Além dela, o pai tinha um rapazinho. A Arisa era uma moça grandalhona, de um rosto tão bonito que parecia uma boneca. Assim que soube do fim do noivado, começou a me telefonar a toda hora.
 
 [40:00] Um dia ela quis saber se eu tinha coragem de fugir com ela. Logo me ocorreu que, pra sair fugindo daquele jeito, eu devia estar devendo alguma coisa a alguém. E eu estava com as minhas contas em dia. A Arisa caiu na risada.
+
+### O conselho de mamãe
+
+[12:01] Mamãe tinha uma inteligência que me admirava. Eu era noivo da Sônia, filha de dona Jandira Mamede, secretária do Tribunal de Justiça. Nas férias, dona Jandira costumava ir à Bahia visitar um irmão médico. Tinha muito médico na família Mamede.
+
+[12:27] Antes de viajar, ela me deixava uma procuração. Eu recebia o ordenado dela, fazia os pagamentos e mandava o restante pra Bahia. Ela tinha dois filhos homens e uma filha. Nunca entendi por que, entre os três filhos e o noivo da filha, ela confiava aquele serviço a mim.
+
+[13:04] Quando acabei o noivado, procurei dona Jandira e contei o que tinha acontecido. Ela me disse que tinha muita pena de ver o compromisso desfeito, tamanha era a consideração que tinha por mim.
+
+[13:29] Mamãe recebeu a notícia de outro jeito. Achou que eu tinha feito muito bem. Já vinha me dizendo que era melhor terminar antes do casamento. Eu, todo resolvido, declarei que tão cedo não queria mulher perto de mim.
+
+[13:47] Aí chegou a Olímpia.
+
+[13:51] Veio de Canindé, onde tinha ido trabalhar por intermédio do doutor Plácido. Ele era irmão do marido de dona Ceci e tinha um cargo de chefia nos Correios.
+
+[14:17] Um dia mamãe me olhou e deu a entender que já tinha percebido o namoro. Tentei explicar que havia uma menina, mas que a coisa ainda estava no começo. Pra mamãe aquilo bastou. Queria que eu levasse a moça pra almoçar em casa no domingo.
+
+[14:38] Eu era técnico de aparelhos. Quando pegava na mão da Olímpia, tinha um rapaz lá da repartição que ficava olhando de lado, cheio de ciúme. Ainda me lembro do cabeção dele.
+
+[14:51] No domingo, a Olímpia foi lá em casa com a Margarida, uma colega nossa. Era a primeira vez que mamãe via a Olímpia.
+
+[15:05] Mamãe me chamou à parte. Estava certa de que, se eu me casasse com aquela moça, ia ser muito feliz. Fez questão de que eu guardasse bem o que ela estava me dizendo.
+
+[15:19] Até hoje me admiro. Bastou a presença da Olímpia. Com a Sônia, mamãe tinha insistido pra eu desfazer o noivado, certa de que com ela eu nunca seria feliz. Podia ter errado, claro. Ainda bem que acertou.
+
+[15:54] E pensar que mamãe quase não teve oportunidade de estudar. Meu avô casou umas oito ou dez vezes e teve trinta filhos. A primeira foi mamãe. Vieram os outros e ela ficou criando os irmãos.
+
+[16:14] Pra aqueles meninos, a irmã mais velha fazia as vezes de mãe. Os meninos que ela criou foram estudar, se formaram. E justo ela, a mais velha, a que tinha criado todo mundo, ficou sem poder estudar.
 
 ## 14. Quatro dias de carnaval
 

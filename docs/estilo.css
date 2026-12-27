@@ -90,6 +90,7 @@ footer a{gap:9px}
 footer .brand{font-size:1.32rem}
 .reader{max-width:850px;margin:0 auto;text-align:center;padding-top:32px}
 .reader .eyebrow{justify-content:center;margin:38px 0 18px}
+.account h2{margin-bottom:24px}
 .controls a{gap:8px;margin-right:auto}
 .size{display:flex;align-items:center}
 .size:after{content:'';height:20px;width:1px;background:var(--line);margin-left:15px}

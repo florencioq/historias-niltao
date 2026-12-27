@@ -5,18 +5,30 @@ const field = panel.querySelector("input");
 const results = panel.querySelector(".results");
 const statusLine = panel.querySelector(".status");
 const cards = document.querySelector(".cards");
-const prose = document.querySelector(".story .prose");
+const reader = document.querySelector(".story .reader");
 const local = new Map();
 
-const recording = document.querySelector(".recording");
-if (recording) {
+// Os links antigos da gravação de 2015 apontavam para uma única página.
+function redirectMovedPassage() {
+  const match = location.hash.match(/^#t(\d+)$/);
+  if (location.pathname.endsWith("/19-o-burrinho-do-leiteiro.html") &&
+      match && +match[1] >= 721 && +match[1] <= 994) {
+    location.replace("05-o-fim-do-noivado.html" + location.hash);
+  }
+}
+redirectMovedPassage();
+window.addEventListener("hashchange", redirectMovedPassage);
+
+for (const account of document.querySelectorAll(".account")) {
+  const recording = account.querySelector(".recording");
+  const prose = account.querySelector(".prose");
   const video = recording.querySelector("video");
   const watch = recording.querySelector(".watch");
   const scene = recording.querySelector(".scene");
   const restore = recording.querySelector(".restore");
-  const cues = Array.from(document.querySelectorAll(".cue"));
+  const cues = Array.from(prose.querySelectorAll(".cue"));
   watch.hidden = false;
-  const timestamps = document.querySelector(".timestamps");
+  const timestamps = account.querySelector(".timestamps");
   if (timestamps) {
     timestamps.hidden = false;
     timestamps.addEventListener("click", () => {
@@ -40,6 +52,11 @@ if (recording) {
   }
 
   watch.addEventListener("click", () => playAt());
+  video.addEventListener("play", () => {
+    for (const other of document.querySelectorAll(".recording video")) {
+      if (other !== video) other.pause();
+    }
+  });
   for (const cue of cues) {
     cue.addEventListener("click", () => playAt(+cue.dataset.pos));
   }
@@ -89,9 +106,9 @@ function setLayout(view) {
 }
 
 function setSize(level) {
-  if (!prose) return;
+  if (!reader) return;
   const size = matchMedia("(max-width: 680px)").matches ? 1.18 : 1.34;
-  prose.style.setProperty("--reading-size", (size + level * 0.13) + "rem");
+  reader.style.setProperty("--reading-size", (size + level * 0.13) + "rem");
   document.querySelector('[data-size="-1"]').disabled = level <= -2;
   document.querySelector('[data-size="1"]').disabled = level >= 5;
 }
@@ -171,7 +188,7 @@ function openPanel(mode) {
   if (document.querySelector("script[data-acervo]")) return;
   const script = document.createElement("script");
   script.dataset.acervo = "";
-  script.src = "acervo.js?v=3";
+  script.src = "acervo.js?v=4";
   script.onload = showResults;
   script.onerror = () => {
     statusLine.textContent = "Não foi possível carregar o acervo. Feche e tente novamente.";

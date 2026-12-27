@@ -13,6 +13,7 @@ Use **Mostrar horários** para ver os tempos das gravações completas. Ao clica
 ## Manter a edição
 
 - Edite a prosa em `Historias-do-Niltao.md`. A ordem dos capítulos nesse arquivo define a sequência de leitura, da infância à vida adulta. Para alterá-la, mova os capítulos inteiros e renumere os títulos. Os títulos correspondem a `capitulos.json` e cada marca indica o início aproximado de uma passagem na gravação inteira. O gerador exporta a edição para `docs/textos/Historias-do-Niltao.txt`.
+- Um subtítulo `###` reúne outro relato no mesmo capítulo, com vídeo e horários próprios. Por exemplo, “O conselho de mamãe” é a versão de 2015 em “O fim do noivado”. O primeiro vídeo define o endereço, o favorito e a ilustração do capítulo. Os horários dos relatos de um mesmo capítulo devem ser distintos para preservar os links.
 - As três transcrições em `docs/textos/Niltao_*.txt` usam a marcação `[MM:SS]`. Em cada arquivo, a última marca indica o fim da gravação.
 - `capitulos.json` define os títulos e os inícios em segundos na ordem das conversas. Essa ordem mantém os identificadores dos vídeos, ilustrações, endereços e favoritos. Conserve-a ao reorganizar a leitura. Cada início deve corresponder a uma marca, exceto o zero inicial.
 - Execute `python gerar.py` com Python 3.9 ou posterior após alterar os textos. O gerador atualiza o índice, as páginas e a busca. Confira os endereços antigos ao renomear histórias.
