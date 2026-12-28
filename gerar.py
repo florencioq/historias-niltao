@@ -59,6 +59,17 @@ def read_narratives():
     return chapters, sections
 
 
+def read_memory(path, image):
+    heading, body = path.read_text('utf-8-sig').strip().split('\n\n', 1)
+    assert heading.startswith('# ') and body.strip(), path
+    title = heading[2:].strip()
+    sid = slug(title)
+    # A busca aponta para o parágrafo nas histórias sem gravação.
+    passages = list(enumerate(body.split('\n\n'), 1))
+    return dict(id=sid, title=title, text=body, parts=[dict(title=title, passages=passages)],
+                image=image, thumb=image, url=f'{sid}.html', minutes=math.ceil(len(body.split())/200))
+
+
 def read_book():
     chapters, sections = read_narratives()
     records = json.loads((ROOT / 'capitulos.json').read_text('utf-8-sig'))
@@ -91,7 +102,7 @@ def read_book():
     assert clips.keys() == sections.keys()
     stories = []
     urls = {}
-    for number, (title, names) in enumerate(chapters.items(), 1):
+    for title, names in chapters.items():
         # O primeiro vídeo mantém o endereço, a ilustração e os favoritos do capítulo.
         parts = [clips[name] for name in names]
         sid = parts[0]['id']
@@ -101,11 +112,15 @@ def read_book():
         for name in names:
             urls[name] = url
         text = '\n'.join(p for part in parts for _, p in part['passages'])
-        stories.append(dict(id=sid, number=f'{number:02}', title=title, text=text,
+        stories.append(dict(id=sid, title=title, text=text,
                             parts=parts, image=f'assets/{sid}.webp', thumb=f'assets/{sid}.webp',
                             url=url, minutes=math.ceil(len(text.split())/200)))
     for record in records:
         record['url'] = urls[record['first']]
+    after = list(chapters).index('O burrinho do leiteiro') + 1
+    stories.insert(after, read_memory(ROOT / 'Mamae-Dorme-So.md', 'assets/capa.webp'))
+    for number, story in enumerate(stories, 1):
+        story['number'] = f'{number:02}'
     return stories, records
 
 
@@ -133,7 +148,7 @@ def frame(page, title, description, body, image='assets/capa.webp'):
 <link rel="icon" href="assets/simbolo.svg">
 <link rel="preload" href="fontes/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css?v=2">
-<script defer src="leitura.js?v=4"></script>
+<script defer src="leitura.js?v=5"></script>
 </head>
 <body class="{page}" id="topo">
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -214,6 +229,12 @@ def passage(time, block, start, aliases):
 
 
 def chapter_part(s, image, first):
+    if 'start' not in s:
+        paragraphs = '\n'.join(f'<p class="passage" id="p{pos}">{escape(block)}</p>'
+                               for pos, block in s['passages'])
+        return f'''<img class="cover" src="{image}" alt="Ilustração de Niltão ao lado de um bonde em Fortaleza.">
+<div class="guide">Lembrança de Niltão contada em família</div>
+<div class="prose narrative">{paragraphs}</div>'''
     paragraphs = '\n'.join(passage(t, b, s['start'], s['aliases'][t]) for t,b in s['passages'])
     heading = '' if first else f'''<p class="eyebrow">Outro relato · {s['date']}</p>
 <h2>{escape(s['title'])}</h2>'''
@@ -245,6 +266,7 @@ def chapter(stories, idx):
     return frame('story', s['title']+' · '+BOOK, s['text'][:155].rsplit(' ',1)[0]+'…', body, s['image'])
 
 def about(stories, records):
+    recorded = sum('start' in s['parts'][0] for s in stories)
     entries = ''.join(f"""<li><a href="{r['url']}">{r['date']} · {r['duration']}</a>
     <a download href="textos/{r['name']}">Baixar transcrição {icon('external')}</a></li>""" for r in records)
     body = f'''<article class="reader about-text">
@@ -253,12 +275,13 @@ def about(stories, records):
 <p>Na Fortaleza que Niltão conheceu, um bonde passava em frente à casa da família no Benfica. Foi de bonde que ele voltou para casa de madrugada, ainda menino, depois de seguir um bloco de carnaval até a Praça José de Alencar.</p>
 <p>Em três conversas gravadas em família, Nilton lembra a cachorra Baleia, as costuras de dona Sinhá, o primeiro emprego nos Correios e o dia em que Olímpia reparou na aliança dele.</p>
 <h2>As histórias em primeira pessoa</h2>
-<p>Os {len(stories)} capítulos são adaptações das conversas. As perguntas e respostas foram reunidas em narrativas na voz de Niltão. A leitura começa na infância no Benfica, passa pela adolescência e pelo trabalho nos Correios e chega à vida com Olímpia e às lembranças de parentes e amigos.</p>
+<p>Das {len(stories)} histórias, {recorded} foram adaptadas das três conversas gravadas. Em <a href="mamae-dorme-so.html">Mamãe Dorme Só</a>, uma lembrança contada em família, Niltão recorda as brincadeiras da meninada com um motorneiro de Fortaleza.</p>
+<p>A leitura começa na infância no Benfica, passa pela adolescência e pelo trabalho nos Correios e chega à vida com Olímpia e às lembranças de parentes e amigos.</p>
 <p>A ordem é aproximada. Quando Niltão mistura épocas, o episódio principal orienta a posição do capítulo. As datas junto aos vídeos indicam quando a família gravou cada conversa.</p>
-<a class="cta" download href="textos/Historias-do-Niltao.txt">Baixar as 19 histórias {icon('book')}</a>
+<a class="cta" download href="textos/Historias-do-Niltao.txt">Baixar as {len(stories)} histórias {icon('book')}</a>
 <h2>As gravações e transcrições</h2>
 <ul class="sources">{entries}</ul>
-<p>Cada história inclui o vídeo correspondente. Para consultar as palavras da conversa, escolha a transcrição da data desejada.</p>
+<p>As histórias das conversas gravadas incluem os vídeos correspondentes. Para consultar as palavras da conversa, escolha a transcrição da data desejada.</p>
 <p>Os títulos e as ilustrações são desta edição. O retrato foi inspirado nas imagens de Niltão em 2015. A arte criada com inteligência artificial evoca os cartazes urbanos brasileiros dos anos 1950 e 1960.</p>
 <p>A transcrição foi feita com reconhecimento de voz e revisão do áudio. Os horários são aproximados. Os colchetes indicam sons, falas pouco audíveis e leituras incertas. A grafia dos nomes pode variar.</p>
 <a class="cta" href="index.html#historias">Ver as histórias {icon("right")}</a></div></article>'''
@@ -269,7 +292,7 @@ if __name__ == '__main__':
     stories, records = read_book()
     def write(file, html):
         (OUT / file).write_text(html+'\n', encoding='utf-8')
-    edition = [BOOK, 'Narrativas em primeira pessoa adaptadas das gravações de 2013 e 2015, em ordem cronológica aproximada.']
+    edition = [BOOK, 'Narrativas em primeira pessoa a partir de lembranças contadas em família e das gravações de 2013 e 2015, em ordem cronológica aproximada.']
     for s in stories:
         edition.append(f"{s['number']}. {s['title']}")
         for i, part in enumerate(s['parts']):
@@ -284,6 +307,8 @@ if __name__ == '__main__':
     index = []
     for story in stories:
         item = {k:story[k] for k in ('id','number','title','url','thumb')}
+        if 'start' not in story['parts'][0]:
+            item['anchor'] = 'p'
         item['passages'] = []
         for i, part in enumerate(story['parts']):
             prefix = part['title'] + ' · ' if i else ''

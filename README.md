@@ -2,15 +2,17 @@
 
 [Visite a coleção no GitHub Pages](https://florencioq.github.io/historias-niltao/)
 
-Uma edição ilustrada de três conversas de família, gravadas em 20 e 21 de julho de 2013 e 31 de outubro de 2015. O site reúne 19 narrativas em primeira pessoa com vídeos e acesso às transcrições. As ilustrações originais foram geradas com IA a partir das cenas narradas, com inspiração nos cartazes urbanos dos anos 1950 e 1960.
+Uma coleção ilustrada de 20 histórias em primeira pessoa. Dezenove vêm de três conversas de família, gravadas em 20 e 21 de julho de 2013 e 31 de outubro de 2015. [Mamãe Dorme Só](https://florencioq.github.io/historias-niltao/mamae-dorme-so.html) é uma lembrança contada em família, publicada em texto. As ilustrações originais foram geradas com IA a partir das cenas narradas, com inspiração nos cartazes urbanos dos anos 1950 e 1960.
 
 ## Ler e assistir
 
 Abra `docs/index.html` ou execute `python -m http.server 8000 --bind 127.0.0.1 --directory docs` na raiz e acesse [o site local](http://127.0.0.1:8000/). Use o servidor para compartilhar favoritos e preferências entre páginas no mesmo navegador.
 
-Use **Mostrar horários** para ver os tempos das gravações completas. Ao clicar neles, o reprodutor abre a posição correspondente no vídeo do capítulo. A página Sobre oferece as 19 narrativas em um único arquivo e as três transcrições originais para download.
+Nos capítulos com vídeo, use **Mostrar horários** para ver os tempos das gravações completas. Ao clicar neles, o reprodutor abre a posição correspondente no vídeo do capítulo. A página Sobre oferece as 20 narrativas em um único arquivo e as três transcrições originais para download.
 
 ## Manter a edição
+
+- Edite “Mamãe Dorme Só” em `Mamae-Dorme-So.md`, com título e parágrafos separados por linhas em branco. O gerador insere a história depois de “O burrinho do leiteiro” e usa números de parágrafo para os links da busca. A numeração dos vídeos permanece independente da ordem de leitura.
 
 - Edite a prosa em `Historias-do-Niltao.md`. A ordem dos capítulos nesse arquivo define a sequência de leitura, da infância à vida adulta. Para alterá-la, mova os capítulos inteiros e renumere os títulos. Os títulos correspondem a `capitulos.json` e cada marca indica o início aproximado de uma passagem na gravação inteira. O gerador exporta a edição para `docs/textos/Historias-do-Niltao.txt`.
 - Um subtítulo `###` reúne outro relato no mesmo capítulo, com vídeo e horários próprios. Por exemplo, “O conselho de mamãe” é a versão de 2015 em “O fim do noivado”. O primeiro vídeo define o endereço, o favorito e a ilustração do capítulo. Os horários dos relatos de um mesmo capítulo devem ser distintos para preservar os links.
